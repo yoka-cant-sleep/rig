@@ -38,28 +38,17 @@ Managing hardware on Linux usually means installing a separate daemon and heavy 
 
 ## Screenshots
 
-> Add your screenshots to [`assets/screenshots/`](assets/screenshots/) (for example `tui-overview.png` and `tui-hid-desc.png`) and uncomment the lines below!
-
-<!--
 <p align="center">
-  <img src="assets/screenshots/tui-overview.png" alt="rig TUI peripheral overview and RGB controls" width="90%"/>
+  <img src="assets/screenshots/How-it-looks.png" alt="rig TUI showing connected HID peripherals and ASUS AURA RGB controls" width="90%"/>
+  <br/>
+  <em>Live Peripheral Hub — instant netlink hotplug, HID overview, and ASUS AURA Gen2 RGB controls</em>
 </p>
-<p align="center">
-  <img src="assets/screenshots/tui-hid-desc.png" alt="rig decoded USB HID report descriptor inspector" width="90%"/>
-</p>
--->
 
-```text
- rig | Peripherals: 7 | LEDs: 6 | Batteries: 0 | Hotplug: LIVE
- Connected HID Peripherals            │ [1:Overview]  2:HID Desc  3:LED/Pwr  4:Udev
- [rw] 0b05:19af AURA LED Controller   │  AsusTek Computer Inc. AURA LED Controller
- [ro] 2e3c:c365 WIN 60 HE             │   Sysfs ID : 0003:0B05:19AF.0007
- [ro] 30fa:1040 INSTANT GAMING MOUSE  │   VID:PID  : 0b05:19af (USB)
- [ro] 001f:0b21 AB13X USB Audio       │   Driver   : asus-aura-gen2 (kernel: hid-generic)
-                                      │   RGB Control Ready — Mode: [static] Color: Cyan (#38BDF8)
-──────────────────────────────────────┴──────────────────────────────────────────────────
- Live hotplug active (netlink). Press 'c' color, 'm' mode, Enter apply, '?' help, 'q' quit
-```
+<p align="center">
+  <img src="assets/screenshots/Colorscheme.png" alt="rig TUI adapting cleanly to terminal colorschemes" width="90%"/>
+  <br/>
+  <em>Adapts cleanly to any Linux terminal colorscheme with zero GUI bloat</em>
+</p>
 
 ---
 
