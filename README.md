@@ -167,3 +167,12 @@ Check out **[`graft`](https://github.com/yoka-cant-sleep/graft)** — a zero-blo
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## Contact & Support
+
+If you run into an issue or want to chat about adding a peripheral driver (I don't check email), reach me on Discord:
+
+![Discord](https://img.shields.io/badge/Discord-Yoka__cant__sleep-5865F2?style=for-the-badge&logo=discord&logoColor=white) (`Yoka_cant_sleep`)
+
