@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=rig
+Comment=Zero-bloat Unified Linux Peripheral Hub (TUI & CLI)
+Exec=rig
+Icon=rig
+Terminal=true
+Categories=System;HardwareSettings;Utility;ConsoleOnly;

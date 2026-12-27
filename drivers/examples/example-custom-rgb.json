@@ -1,0 +1,30 @@
+{
+  "id": "example-custom-rgb",
+  "name": "Example Custom USB RGB Controller",
+  "author": "community",
+  "vendor_id": "0b05",
+  "product_id": "19af",
+  "usage_page": "ff72",
+  "device_kind": "rgb_controller",
+  "report_size": 65,
+  "supports_rgb": true,
+  "static_packets": [
+    "ec 3b 00 00 01",
+    "ec 36 00 00 ff ff {r} {g} {b} {r} {g} {b} {r} {g} {b}",
+    "ec 3f 55"
+  ],
+  "breathing_packets": [
+    "ec 3b 00 00 02",
+    "ec 36 00 00 ff ff {r} {g} {b} {r} {g} {b} {r} {g} {b}",
+    "ec 3f 55"
+  ],
+  "rainbow_packets": [
+    "ec 3b 00 00 06",
+    "ec 3f 55"
+  ],
+  "off_packets": [
+    "ec 3b 00 00 00",
+    "ec 3f 55"
+  ],
+  "notes": "Drop custom driver JSON files into ~/.config/rig/drivers/ or submit them via PR!"
+}

@@ -1,0 +1,17 @@
+# Build artifacts
+.zig-cache/
+zig-out/
+result
+result-*
+*.AppImage
+AppDir/
+
+# Local environment & secrets (never commit tokens or credentials)
+.env
+.env.*
+*.token
+*.secret
+*.key
+*.pem
+secrets/
+.rig-local/

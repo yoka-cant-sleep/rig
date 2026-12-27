@@ -1,0 +1,21 @@
+name: Bug Report
+description: Report a bug or crash in rig
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Linux Distro & Kernel (`uname -r`)
+      placeholder: e.g. NixOS 26.11 / Arch / Fedora — 6.18
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / `rig list` output
+      render: text

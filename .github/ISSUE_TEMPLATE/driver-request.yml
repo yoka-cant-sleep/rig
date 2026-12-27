@@ -1,0 +1,48 @@
+name: Driver Request / Suggestion Box
+description: Suggest a peripheral (keyboard, mouse, headset, RGB controller, gamepad) to add to rig!
+title: "[Driver Request]: "
+labels: ["driver-request", "hardware"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want your peripheral supported in `rig`? Fill out the fields below!
+        Tip: You can also write a zero-recompile JSON driver yourself by running `rig driver init <vid:pid>` — see `CONTRIBUTING.md`.
+  - type: input
+    id: device_name
+    attributes:
+      label: Peripheral Name & Brand
+      placeholder: e.g. Wooting 60HE, Logitech G Pro X Superlight, WIN 60 HE
+    validations:
+      required: true
+  - type: input
+    id: vid_pid
+    attributes:
+      label: USB / Bluetooth VID:PID
+      description: Run `rig list` or `lsusb` and paste the 4-digit hex IDs.
+      placeholder: e.g. 2e3c:c365
+    validations:
+      required: true
+  - type: checkboxes
+    id: features
+    attributes:
+      label: Requested Features
+      options:
+        - label: RGB / Lighting Control
+        - label: DPI / Polling Rate (Mouse)
+        - label: Actuation / Rapid Trigger (Hall-Effect Keyboard)
+        - label: Battery Percentage / Wireless Status
+        - label: Key Remapping / Profiles / Macros
+  - type: textarea
+    id: inspect_output
+    attributes:
+      label: Output of `rig inspect <vid:pid>`
+      description: No root needed — this shows the USB HID report descriptors and vendor usage pages.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: protocol_notes
+    attributes:
+      label: Protocol Docs / Open-Source References (Optional)
+      description: Link to any OpenRGB / Solaar / libratbag / WebHID / USB capture notes if known.

@@ -1,0 +1,11 @@
+.{
+    .name = .rig,
+    .version = "0.2.0",
+    .fingerprint = 0xcfdd41399f420572,
+    .minimum_zig_version = "0.17.0",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
