@@ -1,10 +1,13 @@
-name: Build, Test & AppImage
+name: Build, Test & Release AppImage
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
   pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   build-and-test:
@@ -21,8 +24,19 @@ jobs:
           nix build .#default -o result-native
           nix build .#appimage -o result-appimage
           ./result-appimage/rig-x86_64.AppImage --appimage-extract-and-run --version
+          sha256sum result-appimage/rig-x86_64.AppImage > rig-x86_64.AppImage.sha256
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
         with:
           name: rig-x86_64-AppImage
-          path: result-appimage/rig-x86_64.AppImage
+          path: |
+            result-appimage/rig-x86_64.AppImage
+            rig-x86_64.AppImage.sha256
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            result-appimage/rig-x86_64.AppImage
+            rig-x86_64.AppImage.sha256
