@@ -31,7 +31,8 @@ Managing hardware on Linux usually means installing a separate daemon and heavy 
 - **Live Hotplug TUI:** Uses a non-blocking `NETLINK_KOBJECT_UEVENT` socket—plug/unplug any USB or Bluetooth device and the UI updates instantaneously with zero polling.
 - **Built-in USB HID 1.11 Report Descriptor Parser:** Inspects Usage Pages, Report IDs, and IN/OUT/FEATURE report sizes straight from sysfs (**no root required**).
 - **User-Extensible JSON Drivers:** Add support for any HID peripheral by dropping a JSON file into `~/.config/rig/drivers/`—or auto-generate one straight from your hardware with `rig driver init <vid:pid>`.
-- **Built-in Hardware Support:** ASUS AURA USB Gen2 RGB (`0b05:19af` and compatible controllers), Linux `/sys/class/leds/*`, wireless `/sys/class/power_supply/*` batteries, and a live `hidraw` packet hex monitor (`rig monitor /dev/hidrawN`).
+- **Built-in USB Vendor Database & Hardware Support:** Recognizes 45+ peripheral brands (Logitech, Razer, Corsair, Wooting, Keychron, SteelSeries, ASUS, Sony, Valve, Aula/WIN 60 HE, etc.), ASUS AURA USB Gen2 RGB (`0b05:19af` and family), Logitech HID++ 2.0 protocol helpers, `/sys/class/leds/*`, and wireless `/sys/class/power_supply/*` batteries.
+- **Live Polling Rate Benchmarker & Health Doctor:** Measure real kernel-timestamped mouse/keyboard Hz (`rig pollrate /dev/input/eventN`) and check hidraw/udev/input/hotplug health in one command (`rig doctor`).
 - **One-Command Udev / NixOS Rules:** Generates deduplicated `TAG+="uaccess"` rules (`rig udev-rules --nixos`) so you never have to run as root.
 
 ---
@@ -126,6 +127,13 @@ rig rgb 0b05:19af --color 38BDF8 --mode static
 rig profile save gaming --color 38BDF8 --mode static
 rig profile apply gaming
 
+# Check peripheral permissions, udev, input & netlink health
+rig doctor
+
+# Measure real live mouse/keyboard polling rate (Hz)
+rig input list
+rig pollrate /dev/input/event3 --seconds 3
+
 # Live HID packet monitor (for debugging / reverse-engineering hardware)
 rig monitor /dev/hidraw2 --count 25
 ```
@@ -153,7 +161,7 @@ rig monitor /dev/hidraw2 --count 25
 - `rig rgb <id|vid:pid> --color <RRGGBB> [--mode static|breathing|rainbow|off]`
 - `rig led list` | `led set <name> <brightness>`
 - `rig profile list` | `save <name>` | `apply <name>`
-- `rig monitor </dev/hidrawN> [--count N]`
+- `rig monitor </dev/hidrawN> [--count N]` | `input list` | `pollrate </dev/input/eventN> [--seconds N]` | `doctor`
 - `rig udev-rules [--nixos]`
 
 </details>

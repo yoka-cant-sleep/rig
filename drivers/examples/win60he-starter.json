@@ -1,0 +1,15 @@
+{
+  "id": "win60he-vendor-starter",
+  "name": "WIN 60 HE (Hall-Effect Keyboard Starter)",
+  "author": "community",
+  "vendor_id": "2e3c",
+  "product_id": "c365",
+  "usage_page": "ff1b",
+  "device_kind": "keyboard",
+  "report_size": 64,
+  "supports_rgb": false,
+  "static_packets": [
+    "01 00 {r} {g} {b}"
+  ],
+  "notes": "Targets the WIN 60 HE vendor WebHID channel (Report ID 0x01, Usage Page 0xFF1B, 64 bytes). Fill in captured RGB packets and set supports_rgb=true!"
+}

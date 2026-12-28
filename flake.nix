@@ -18,7 +18,7 @@
       mkRig = { target ? null }:
         pkgs.stdenvNoCC.mkDerivation {
           pname = "rig";
-          version = "0.2.0";
+          version = "0.3.0";
           src = self;
 
           nativeBuildInputs = [ pkgs.zig ];
@@ -68,7 +68,7 @@ EOF
         chmod +x "$out/AppRun" "$out/usr/bin/rig"
       '';
 
-      rigAppImage = pkgs.runCommand "rig-0.1.0-x86_64.AppImage"
+      rigAppImage = pkgs.runCommand "rig-0.3.0-x86_64.AppImage"
         {
           nativeBuildInputs = [ pkgs.squashfsTools ];
         }

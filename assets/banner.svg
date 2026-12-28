@@ -48,7 +48,7 @@
   <!-- Title & tagline -->
   <text x="276" y="148" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="72" font-weight="800" fill="#f8fafc" letter-spacing="-2">rig</text>
   <rect x="386" y="106" width="90" height="30" rx="15" fill="#10291e" stroke="#22c55e" stroke-width="1.5"/>
-  <text x="431" y="126" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#4ade80">v0.2.0</text>
+  <text x="431" y="126" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#4ade80">v0.3.0</text>
 
   <text x="278" y="192" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="22" fill="#94a3b8">
     Zero-bloat Unified Linux Peripheral Hub — pure Zig TUI &amp; CLI

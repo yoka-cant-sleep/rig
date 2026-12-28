@@ -2,6 +2,7 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const model = @import("../model.zig");
+const vendors = @import("../vendors.zig");
 const sysfs = @import("../sysfs.zig");
 const hid_desc = @import("../hid_desc.zig");
 const hotplug = @import("../hotplug.zig");
@@ -212,9 +213,9 @@ fn render(
     const right_w: usize = cols - left_w - 1;
     const body_rows: usize = rows - 3;
 
-    // Row 2: Subheaders
+    // Row 2: Subheaders (high-contrast across all terminal themes)
     try term_mod.moveTo(writer, 2, 1);
-    try writer.writeAll("\x1b[1;37;44m");
+    try writer.writeAll("\x1b[1;30;47m");
     try term_mod.writeClipped(writer, " Connected HID Peripherals", left_w);
     try writer.writeAll("\x1b[0m│");
 
@@ -229,7 +230,7 @@ fn render(
         if (active_tab == .udev_rules) "[" else " ",
         if (active_tab == .udev_rules) "]" else " ",
     }) catch " Details";
-    try writer.writeAll("\x1b[1;37;44m");
+    try writer.writeAll("\x1b[1;30;47m");
     try term_mod.writeClipped(writer, rhdr, right_w);
     try writer.writeAll("\x1b[0m");
 
@@ -293,15 +294,16 @@ fn render(
                                 rstyle = "\x1b[1;36m";
                                 break :blk std.fmt.bufPrint(&rbuf, " {s}", .{p.name}) catch p.name;
                             },
-                            1 => std.fmt.bufPrint(&rbuf, "  Sysfs ID : {s}", .{p.id}) catch "",
-                            2 => std.fmt.bufPrint(&rbuf, "  VID:PID  : {x:0>4}:{x:0>4} ({s})", .{ p.vendor_id, p.product_id, p.bus.label() }) catch "",
-                            3 => std.fmt.bufPrint(&rbuf, "  Kind     : {s}", .{p.kind.label()}) catch "",
-                            4 => std.fmt.bufPrint(&rbuf, "  Driver   : {s} (kernel: {s})", .{ p.rig_driver, p.kernel_driver }) catch "",
-                            5 => std.fmt.bufPrint(&rbuf, "  Hidraw   : {s} ({s})", .{
+                            1 => std.fmt.bufPrint(&rbuf, "  Brand    : {s}", .{vendors.lookup(p.vendor_id)}) catch "",
+                            2 => std.fmt.bufPrint(&rbuf, "  Sysfs ID : {s}", .{p.id}) catch "",
+                            3 => std.fmt.bufPrint(&rbuf, "  VID:PID  : {x:0>4}:{x:0>4} ({s})", .{ p.vendor_id, p.product_id, p.bus.label() }) catch "",
+                            4 => std.fmt.bufPrint(&rbuf, "  Kind     : {s}", .{p.kind.label()}) catch "",
+                            5 => std.fmt.bufPrint(&rbuf, "  Driver   : {s} (kernel: {s})", .{ p.rig_driver, p.kernel_driver }) catch "",
+                            6 => std.fmt.bufPrint(&rbuf, "  Hidraw   : {s} ({s})", .{
                                 p.hidraw_path orelse "none",
                                 if (p.hidraw_accessible) "read/write OK" else "needs udev uaccess",
                             }) catch "",
-                            7 => blk: {
+                            8 => blk: {
                                 if (p.supports_rgb) {
                                     rstyle = "\x1b[1;32m";
                                     break :blk std.fmt.bufPrint(&rbuf, "  RGB Control Ready — Mode: [{s}]  Color: {s} (#{s})", .{
@@ -312,7 +314,7 @@ fn render(
                                     break :blk "  Generic HID inspection mode (check tab 2 for vendor reports)";
                                 }
                             },
-                            8 => if (p.supports_rgb) "  Press 'c' color, 'm' mode, Enter to apply to hardware." else "",
+                            9 => if (p.supports_rgb) "  Press 'c' color, 'm' mode, Enter to apply to hardware." else "",
                             else => "",
                         };
                     }

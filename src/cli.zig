@@ -3,8 +3,11 @@ const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const File = std.Io.File;
 const model = @import("model.zig");
+const vendors = @import("vendors.zig");
 const sysfs = @import("sysfs.zig");
 const hid_desc = @import("hid_desc.zig");
+const input = @import("input.zig");
+const doctor = @import("doctor.zig");
 const udev = @import("udev.zig");
 const profiles = @import("profiles.zig");
 const asus_aura = @import("drivers/asus_aura.zig");
@@ -13,7 +16,7 @@ const sysfs_led = @import("drivers/sysfs_led.zig");
 const hidraw = @import("drivers/hidraw.zig");
 const tui = @import("tui/app.zig");
 
-pub const version = "0.2.0";
+pub const version = "0.3.0";
 
 pub fn run(init: std.process.Init) !void {
     const gpa = init.gpa;
@@ -82,6 +85,12 @@ pub fn run(init: std.process.Init) !void {
         try handleProfile(io, gpa, init.environ_map, &custom_reg, args[1..], json_mode, out, err_out);
     } else if (std.mem.eql(u8, cmd, "monitor")) {
         try handleMonitor(args[1..], out, err_out);
+    } else if (std.mem.eql(u8, cmd, "input")) {
+        try handleInput(io, gpa, args[1..], json_mode, out, err_out);
+    } else if (std.mem.eql(u8, cmd, "pollrate")) {
+        try handlePollRate(gpa, args[1..], json_mode, out, err_out);
+    } else if (std.mem.eql(u8, cmd, "doctor")) {
+        try handleDoctor(io, gpa, init.environ_map, &custom_reg, json_mode, out);
     } else if (std.mem.eql(u8, cmd, "udev-rules")) {
         try handleUdevRules(io, gpa, &custom_reg, args[1..], out);
     } else {
@@ -171,6 +180,7 @@ fn handleInspect(
         }
 
         try out.print("Device: {s}\n", .{p.name});
+        try out.print("  Brand      : {s}\n", .{vendors.lookup(p.vendor_id)});
         try out.print("  Sysfs ID   : {s}\n", .{p.id});
         try out.print("  VID:PID    : {x:0>4}:{x:0>4} ({s})\n", .{ p.vendor_id, p.product_id, p.bus.label() });
         try out.print("  Kind       : {s}\n", .{p.kind.label()});
@@ -516,6 +526,118 @@ fn handleMonitor(args: []const []const u8, out: *Io.Writer, err_out: *Io.Writer)
     }
 }
 
+fn handleInput(
+    io: Io,
+    gpa: Allocator,
+    args: []const []const u8,
+    json_mode: bool,
+    out: *Io.Writer,
+    err_out: *Io.Writer,
+) !void {
+    if (args.len > 0 and !std.mem.eql(u8, args[0], "list")) {
+        try err_out.writeAll("usage: rig input list [--json]\n");
+        return error.InvalidArguments;
+    }
+    const devs = try input.listInputDevices(io, gpa);
+    defer {
+        for (devs) |*d| d.deinit(gpa);
+        gpa.free(devs);
+    }
+    if (json_mode) {
+        try std.json.Stringify.value(devs, .{ .whitespace = .indent_2 }, out);
+        try out.writeByte('\n');
+    } else {
+        try out.print("Linux Input Devices ({d}):\n", .{devs.len});
+        for (devs) |d| {
+            try out.print("  [{s}] {s:<22} {s}\n", .{
+                if (d.readable) "r " else "--", d.dev_path, d.name,
+            });
+        }
+        try out.writeAll("Tip: Run 'rig pollrate /dev/input/eventN' (requires 'input' group) to measure live Hz.\n");
+    }
+}
+
+fn handlePollRate(
+    gpa: Allocator,
+    args: []const []const u8,
+    json_mode: bool,
+    out: *Io.Writer,
+    err_out: *Io.Writer,
+) !void {
+    if (args.len < 1) {
+        try err_out.writeAll("usage: rig pollrate </dev/input/eventN> [--seconds <N>]\n");
+        return error.InvalidArguments;
+    }
+    const dev_path = args[0];
+    const secs: u32 = if (findFlagValue(args[1..], "--seconds")) |s| try std.fmt.parseInt(u32, s, 10) else 3;
+
+    if (!json_mode) {
+        try out.print("Measuring polling rate on {s} for {d}s — move your mouse or tap keys continuously...\n", .{ dev_path, secs });
+        try out.flush();
+    }
+
+    const stats = input.measurePollRate(gpa, dev_path, secs) catch |err| {
+        if (err == error.AccessDenied) {
+            try err_out.print("error: permission denied reading {s}. Add your user to the 'input' group (e.g. extraGroups = [ \"input\" ] on NixOS).\n", .{dev_path});
+        }
+        return err;
+    };
+
+    if (json_mode) {
+        try std.json.Stringify.value(stats, .{ .whitespace = .indent_2 }, out);
+        try out.writeByte('\n');
+    } else if (stats.samples == 0) {
+        try out.writeAll("No active events captured during the window — make sure you chose the right event node (run 'rig input list').\n");
+    } else {
+        try out.print("Polling Rate Results ({d} active intervals):\n", .{stats.samples});
+        try out.print("  Average : {d} Hz  (avg interval: {d} us)\n", .{ stats.avg_hz, stats.avg_interval_us });
+        try out.print("  Peak    : {d} Hz  (min interval: {d} us)\n", .{ stats.peak_hz, stats.min_interval_us });
+    }
+}
+
+fn handleDoctor(
+    io: Io,
+    gpa: Allocator,
+    environ: *const std.process.Environ.Map,
+    custom_reg: *const custom_drv.CustomDriverRegistry,
+    json_mode: bool,
+    out: *Io.Writer,
+) !void {
+    var rep = try doctor.runDiagnostics(io, gpa, environ, custom_reg);
+    defer rep.deinit(gpa);
+
+    if (json_mode) {
+        try std.json.Stringify.value(rep, .{ .whitespace = .indent_2 }, out);
+        try out.writeByte('\n');
+        return;
+    }
+
+    try out.writeAll("rig doctor — Linux Peripheral Health Check\n\n");
+    try out.print("  [OK]  HID sysfs devices detected : {d}\n", .{rep.hid_devices_total});
+    try out.print("  [{s}]  hidraw read/write access   : {d} rw, {d} locked\n", .{
+        if (rep.hidraw_locked_count == 0) "OK" else "!!",
+        rep.hidraw_rw_count,
+        rep.hidraw_locked_count,
+    });
+    if (rep.hidraw_locked_count > 0) {
+        try out.writeAll("        -> Fix: run 'rig udev-rules --nixos' (or 'rig udev-rules') to enable non-root uaccess.\n");
+    }
+    try out.print("  [{s}]  evdev input access (Hz)    : {d}/{d} readable\n", .{
+        if (rep.input_readable_count > 0) "OK" else "!!",
+        rep.input_readable_count,
+        rep.input_devices_total,
+    });
+    if (rep.input_readable_count == 0 and rep.input_devices_total > 0) {
+        try out.writeAll("        -> Tip: add your user to the 'input' group to use 'rig pollrate'.\n");
+    }
+    try out.print("  [{s}]  netlink live hotplug       : {s}\n", .{
+        if (rep.netlink_hotplug_ok) "OK" else "!!",
+        if (rep.netlink_hotplug_ok) "active" else "unavailable",
+    });
+    try out.print("  [OK]  Sysfs LEDs / Batteries     : {d} LEDs, {d} wireless batteries\n", .{ rep.sysfs_leds_count, rep.batteries_count });
+    try out.print("  [OK]  Custom JSON drivers loaded : {d} (dir: {s})\n", .{ rep.custom_drivers_loaded, rep.user_drivers_dir });
+}
+
 fn handleUdevRules(
     io: Io,
     gpa: Allocator,
@@ -577,6 +699,9 @@ fn printHelp(out: *Io.Writer) !void {
         \\  rig led list | set <name> <brightness>        Inspect or control /sys/class/leds
         \\  rig profile list | save <name> | apply <name> Manage peripheral profiles
         \\  rig monitor </dev/hidrawN> [--count N]        Live HID input report hex viewer
+        \\  rig input list [--json]                       List Linux /dev/input/event* devices
+        \\  rig pollrate </dev/input/eventN> [--seconds N] Measure live mouse/keyboard Hz rate
+        \\  rig doctor [--json]                           Check hidraw, udev, input & hotplug health
         \\  rig udev-rules [--nixos]                      Generate uaccess udev rules for hardware
         \\
         \\GLOBAL FLAGS:

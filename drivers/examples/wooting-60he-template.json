@@ -1,0 +1,15 @@
+{
+  "id": "wooting-60he-template",
+  "name": "Wooting 60HE (Community Template)",
+  "author": "community",
+  "vendor_id": "31e3",
+  "product_id": "1310",
+  "usage_page": "ff54",
+  "device_kind": "keyboard",
+  "report_size": 65,
+  "supports_rgb": false,
+  "static_packets": [
+    "00 d0 da 15 {r} {g} {b}"
+  ],
+  "notes": "Starter template for Wooting 60HE vendor HID interface (0xFF54). Copy to ~/.config/rig/drivers/ to customize!"
+}
